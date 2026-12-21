@@ -109,7 +109,7 @@ function getOrCreateRoom(rawSlug, options = {}) {
     rooms.set(slug, {
       slug,
       code: '',
-      language: 'javascript',
+      language: 'plaintext',
       showOnHome: Boolean(options.showOnHome),
       allowPublicEdit: Boolean(options.allowPublicEdit),
       createdAt: now,
@@ -175,7 +175,7 @@ function updateRoomCode(rawSlug, code, language) {
   const room = rooms.get(slug) || {
     slug,
     code: '',
-    language: 'javascript',
+    language: 'plaintext',
     createdAt: Date.now(),
     updatedAt: Date.now(),
     files: [],
@@ -298,7 +298,7 @@ function listAllRooms() {
   return Array.from(rooms.values())
     .map((room) => ({
       slug: room.slug,
-      language: room.language || 'javascript',
+      language: room.language || 'plaintext',
       showOnHome: Boolean(room.showOnHome),
       allowPublicEdit: Boolean(room.allowPublicEdit),
       codeLength: (room.code || '').length,

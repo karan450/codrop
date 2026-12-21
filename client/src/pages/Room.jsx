@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import CodeMirror from '@uiw/react-codemirror';
-import { EditorView } from '@codemirror/view';
+import { EditorView, keymap } from '@codemirror/view';
+import { Prec } from '@codemirror/state';
 import { vscodeDark } from '@uiw/codemirror-theme-vscode';
 import {
   Copy,
@@ -27,7 +28,7 @@ export default function Room({ notify }) {
   const navigate = useNavigate();
 
   const [code, setCode] = useState('');
-  const [language, setLanguage] = useState('javascript');
+  const [language, setLanguage] = useState('plaintext');
   const [showOnHome, setShowOnHome] = useState(false);
   const [allowPublicEdit, setAllowPublicEdit] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
@@ -99,7 +100,7 @@ export default function Room({ notify }) {
           setIsOwner(ownerFlag);
           setAllowPublicEdit(publicEditFlag);
           setCode(msg.room.code || '');
-          setLanguage(msg.room.language || 'javascript');
+          setLanguage(msg.room.language || 'plaintext');
           setShowOnHome(Boolean(msg.room.showOnHome));
           setFiles(msg.room.files || []);
           setActiveUsers(msg.activeUsers || 1);
@@ -333,9 +334,20 @@ export default function Room({ notify }) {
     const cfg = getLanguageConfig(language);
     const ext = cfg.extension();
     const list = Array.isArray(ext) ? [...ext] : [ext];
-    if (language === 'markdown' || language === 'plaintext') {
-      list.push(EditorView.lineWrapping);
-    }
+    list.push(EditorView.lineWrapping);
+    list.push(
+      Prec.highest(
+        keymap.of([
+          {
+            key: 'Tab',
+            run: (view) => {
+              view.dispatch(view.state.replaceSelection('    '));
+              return true;
+            },
+          },
+        ])
+      )
+    );
     return list;
   }, [language]);
 
@@ -588,6 +600,7 @@ export default function Room({ notify }) {
               height="100%"
               theme={vscodeDark}
               extensions={extensions}
+              indentWithTab={false}
               editable={canEdit}
               readOnly={!canEdit}
               onChange={handleCodeChange}
@@ -595,18 +608,18 @@ export default function Room({ notify }) {
                 canEdit
                   ? isMarkdown
                     ? '# Write GitHub Markdown, $E=mc^2$ math, or paste/drop images...'
-                    : '// Paste or write code / text here. Drag any file onto the screen to share it.'
-                  : '// Nothing written here yet.'
+                    : 'Type or paste anything here. Drag any file onto the screen to share it.'
+                  : 'Nothing written here yet.'
               }
               basicSetup={{
                 lineNumbers: true,
                 highlightActiveLineGutter: canEdit,
                 highlightActiveLine: canEdit,
                 foldGutter: true,
-                autocompletion: canEdit,
-                bracketMatching: true,
-                closeBrackets: canEdit,
-                indentOnInput: canEdit,
+                autocompletion: canEdit && language !== 'plaintext',
+                bracketMatching: language !== 'plaintext',
+                closeBrackets: language !== 'plaintext',
+                indentOnInput: language !== 'plaintext',
               }}
             />
           </div>

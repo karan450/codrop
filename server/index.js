@@ -184,14 +184,16 @@ app.get('/api/files/:id/raw', (req, res) => {
 
 // ---------- Owner-Only Creation & Mutation Endpoints ----------
 
-// Create/open a custom room with optional showOnHome (defaults false)
+// Create/open a custom room with optional showOnHome / allowPublicEdit (both default false)
 app.post('/api/rooms', auth.requireOwner, (req, res) => {
   const slug = storage.sanitizeSlug(req.body?.slug || '');
   if (!slug) {
     return res.status(400).json({ error: 'Invalid or reserved room URL.' });
   }
   const showOnHome = typeof req.body?.showOnHome === 'boolean' ? req.body.showOnHome : undefined;
-  const room = storage.getOrCreateRoom(slug, { showOnHome });
+  const allowPublicEdit =
+    typeof req.body?.allowPublicEdit === 'boolean' ? req.body.allowPublicEdit : undefined;
+  const room = storage.getOrCreateRoom(slug, { showOnHome, allowPublicEdit });
   res.status(201).json({ room });
 });
 
@@ -199,18 +201,41 @@ app.post('/api/rooms', auth.requireOwner, (req, res) => {
 app.post('/api/rooms/random', auth.requireOwner, (req, res) => {
   const slug = nanoid();
   const showOnHome = Boolean(req.body?.showOnHome);
-  const room = storage.getOrCreateRoom(slug, { showOnHome });
+  const allowPublicEdit = Boolean(req.body?.allowPublicEdit);
+  const room = storage.getOrCreateRoom(slug, { showOnHome, allowPublicEdit });
   res.json({ room });
 });
 
-// Upload a file (owner only)
-app.post('/api/files/upload', auth.requireOwner, upload.single('file'), (req, res) => {
+// Upload a file (owner anywhere, OR public visitor inside an allowPublicEdit room)
+app.post('/api/files/upload', upload.single('file'), (req, res) => {
+  const isOwner = auth.isAuthenticatedRequest(req);
+  const rawRoomSlug = req.body.roomSlug || '';
+  const roomSlug = rawRoomSlug ? storage.sanitizeSlug(rawRoomSlug) : null;
+
+  if (!isOwner) {
+    if (!roomSlug) {
+      if (req.file) {
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch {}
+      }
+      return res.status(401).json({ error: 'Owner authentication required.' });
+    }
+    const targetRoom = storage.getRoomIfExists(roomSlug);
+    if (!targetRoom || !targetRoom.allowPublicEdit) {
+      if (req.file) {
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch {}
+      }
+      return res.status(403).json({ error: 'This room is read-only.' });
+    }
+  }
+
   if (!req.file) {
     return res.status(400).json({ error: 'No file provided.' });
   }
 
-  const rawRoomSlug = req.body.roomSlug || '';
-  const roomSlug = rawRoomSlug ? storage.sanitizeSlug(rawRoomSlug) : null;
   if (rawRoomSlug && !roomSlug) {
     try {
       fs.unlinkSync(req.file.path);
@@ -218,7 +243,7 @@ app.post('/api/files/upload', auth.requireOwner, upload.single('file'), (req, re
     return res.status(400).json({ error: 'Invalid room slug.' });
   }
 
-  const showOnHome = req.body.showOnHome === 'true' || req.body.showOnHome === true;
+  const showOnHome = isOwner && (req.body.showOnHome === 'true' || req.body.showOnHome === true);
   const [id] = req.file.filename.split('__');
   const record = storage.addFileRecord({
     id,
@@ -242,8 +267,21 @@ app.post('/api/files/upload', auth.requireOwner, upload.single('file'), (req, re
   res.status(201).json({ file: record });
 });
 
-// Delete a file (owner only)
-app.delete('/api/files/:id', auth.requireOwner, (req, res) => {
+// Delete a file (owner, OR public visitor if file belongs to an allowPublicEdit room)
+app.delete('/api/files/:id', (req, res) => {
+  const isOwner = auth.isAuthenticatedRequest(req);
+  const existing = storage.getFileRecord(req.params.id);
+  if (!existing) {
+    return res.status(404).json({ error: 'File not found.' });
+  }
+
+  if (!isOwner) {
+    const room = existing.roomSlug ? storage.getRoomIfExists(existing.roomSlug) : null;
+    if (!room || !room.allowPublicEdit) {
+      return res.status(403).json({ error: 'This room is read-only.' });
+    }
+  }
+
   const deleted = storage.deleteFileRecord(req.params.id);
   if (!deleted) {
     return res.status(404).json({ error: 'File not found.' });
@@ -268,13 +306,19 @@ app.get('/api/manage/overview', auth.requireOwner, (_req, res) => {
 });
 
 app.patch('/api/manage/rooms/:slug', auth.requireOwner, (req, res) => {
-  const updated = storage.setRoomVisibility(req.params.slug, req.body?.showOnHome);
+  const updates = {};
+  if (typeof req.body?.showOnHome === 'boolean') updates.showOnHome = req.body.showOnHome;
+  if (typeof req.body?.allowPublicEdit === 'boolean') {
+    updates.allowPublicEdit = req.body.allowPublicEdit;
+  }
+  const updated = storage.setRoomPermissions(req.params.slug, updates);
   if (!updated) {
     return res.status(404).json({ error: 'Room not found.' });
   }
   broadcastToRoom(updated.slug, {
     type: 'visibility_change',
     showOnHome: updated.showOnHome,
+    allowPublicEdit: updated.allowPublicEdit,
   });
   res.json({ room: updated });
 });
@@ -428,8 +472,9 @@ wss.on('connection', (ws, req) => {
 
     if (!currentSlug) return;
 
-    // Strictly reject code/language edits from non-owner visitors
-    if (!isOwner) return;
+    // Allow edits only if owner OR this room explicitly allows public read & write
+    const activeRoom = storage.getRoomIfExists(currentSlug);
+    if (!isOwner && (!activeRoom || !activeRoom.allowPublicEdit)) return;
 
     if (msg.type === 'code_change') {
       storage.updateRoomCode(currentSlug, msg.code, msg.language);

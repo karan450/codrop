@@ -14,6 +14,8 @@ import {
   Image as ImageIcon,
   Eye,
   EyeOff,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import { LANGUAGES, getLanguageConfig } from '../utils/languages';
 import { formatBytes, timeAgo, uploadFileWithProgress } from '../utils/format';
@@ -27,9 +29,12 @@ export default function Room({ notify }) {
   const [code, setCode] = useState('');
   const [language, setLanguage] = useState('javascript');
   const [showOnHome, setShowOnHome] = useState(false);
+  const [allowPublicEdit, setAllowPublicEdit] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  const canEdit = isOwner || allowPublicEdit;
 
   const [mdView, setMdView] = useState('split'); // 'edit' | 'split' | 'preview'
   const [files, setFiles] = useState([]);
@@ -51,11 +56,11 @@ export default function Room({ notify }) {
   const fileInputRef = useRef(null);
   const codeRef = useRef(code);
   const languageRef = useRef(language);
-  const isOwnerRef = useRef(isOwner);
+  const canEditRef = useRef(canEdit);
 
   codeRef.current = code;
   languageRef.current = language;
-  isOwnerRef.current = isOwner;
+  canEditRef.current = canEdit;
 
   useEffect(() => {
     let closedByUser = false;
@@ -90,13 +95,15 @@ export default function Room({ notify }) {
         if (msg.type === 'init') {
           suppressNextEmitRef.current = true;
           const ownerFlag = Boolean(msg.isOwner);
+          const publicEditFlag = Boolean(msg.room.allowPublicEdit);
           setIsOwner(ownerFlag);
+          setAllowPublicEdit(publicEditFlag);
           setCode(msg.room.code || '');
           setLanguage(msg.room.language || 'javascript');
           setShowOnHome(Boolean(msg.room.showOnHome));
           setFiles(msg.room.files || []);
           setActiveUsers(msg.activeUsers || 1);
-          if (!ownerFlag && msg.room.language === 'markdown') {
+          if (!ownerFlag && !publicEditFlag && msg.room.language === 'markdown') {
             setMdView('preview');
           }
           setLoading(false);
@@ -115,7 +122,10 @@ export default function Room({ notify }) {
           if (msg.senderId === clientIdRef.current) return;
           setLanguage(msg.language);
         } else if (msg.type === 'visibility_change') {
-          setShowOnHome(Boolean(msg.showOnHome));
+          if (typeof msg.showOnHome === 'boolean') setShowOnHome(msg.showOnHome);
+          if (typeof msg.allowPublicEdit === 'boolean') {
+            setAllowPublicEdit(msg.allowPublicEdit);
+          }
         } else if (msg.type === 'presence') {
           setActiveUsers(msg.activeUsers || 1);
         } else if (msg.type === 'file_added') {
@@ -150,7 +160,7 @@ export default function Room({ notify }) {
   }, [slug]);
 
   const emitCode = (nextCode, nextLang = languageRef.current) => {
-    if (!isOwnerRef.current) return;
+    if (!canEditRef.current) return;
     if (debounceEmitRef.current) clearTimeout(debounceEmitRef.current);
     debounceEmitRef.current = setTimeout(() => {
       if (wsRef.current?.readyState === 1) {
@@ -167,13 +177,13 @@ export default function Room({ notify }) {
   };
 
   const handleCodeChange = (val) => {
-    if (!isOwnerRef.current || suppressNextEmitRef.current) return;
+    if (!canEditRef.current || suppressNextEmitRef.current) return;
     setCode(val);
     emitCode(val);
   };
 
   const handleLanguageChange = (newLang) => {
-    if (!isOwner) return;
+    if (!canEdit) return;
     setLanguage(newLang);
     if (wsRef.current?.readyState === 1) {
       wsRef.current.send(
@@ -199,6 +209,24 @@ export default function Room({ notify }) {
       const next = Boolean(data.room.showOnHome);
       setShowOnHome(next);
       notify(next ? 'Shown on public home' : 'Hidden from public home');
+    } catch (err) {
+      notify(err.message, 'error');
+    }
+  };
+
+  const handleTogglePublicEdit = async () => {
+    if (!isOwner) return;
+    try {
+      const res = await fetch(`/api/manage/rooms/${slug}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ allowPublicEdit: !allowPublicEdit }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed');
+      const next = Boolean(data.room.allowPublicEdit);
+      setAllowPublicEdit(next);
+      notify(next ? 'Public access: Read & Write' : 'Public access: Read-Only');
     } catch (err) {
       notify(err.message, 'error');
     }
@@ -230,7 +258,7 @@ export default function Room({ notify }) {
   };
 
   const handleFileUpload = async (file, insertIntoMarkdown = false) => {
-    if (!file || !isOwner) return;
+    if (!file || !canEdit) return;
     try {
       setUploading(true);
       setUploadProgress(0);
@@ -252,7 +280,7 @@ export default function Room({ notify }) {
   };
 
   const handlePaste = (e) => {
-    if (!isOwnerRef.current || languageRef.current !== 'markdown') return;
+    if (!canEditRef.current || languageRef.current !== 'markdown') return;
     const items = e.clipboardData?.items;
     if (!items) return;
     for (const item of items) {
@@ -270,7 +298,7 @@ export default function Room({ notify }) {
   };
 
   const handleDeleteFile = async (id) => {
-    if (!isOwner) return;
+    if (!canEdit) return;
     try {
       const res = await fetch(`/api/files/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Failed to delete file');
@@ -289,7 +317,7 @@ export default function Room({ notify }) {
   const handleCopyMarkdownImage = async (file) => {
     const md = `![${file.originalName}](/api/files/${file.id}/raw)`;
     await navigator.clipboard.writeText(md);
-    if (isOwner && language === 'markdown') {
+    if (canEdit && language === 'markdown') {
       const next = `${code}${code.endsWith('\n') || !code ? '' : '\n'}${md}\n`;
       setCode(next);
       emitCode(next);
@@ -342,7 +370,7 @@ export default function Room({ notify }) {
     <div
       onPaste={handlePaste}
       onDragOver={(e) => {
-        if (!isOwner) return;
+        if (!canEdit) return;
         e.preventDefault();
         setDraggingOverPage(true);
       }}
@@ -350,7 +378,7 @@ export default function Room({ notify }) {
         if (e.currentTarget === e.target) setDraggingOverPage(false);
       }}
       onDrop={(e) => {
-        if (!isOwner) return;
+        if (!canEdit) return;
         e.preventDefault();
         setDraggingOverPage(false);
         const file = e.dataTransfer.files?.[0];
@@ -361,9 +389,9 @@ export default function Room({ notify }) {
       }}
       className="relative flex h-screen flex-col overflow-hidden bg-[#050506]"
     >
-      {/* Full-screen Drag & Drop Overlay (Owner only) */}
+      {/* Full-screen Drag & Drop Overlay (Editable rooms only) */}
       <AnimatePresence>
-        {draggingOverPage && isOwner && (
+        {draggingOverPage && canEdit && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -417,31 +445,56 @@ export default function Room({ notify }) {
               }`}
             />
             <span>{activeUsers} live</span>
-            {!loading && !isOwner && <span className="text-zinc-600">• read-only</span>}
+            {!loading && !isOwner && (
+              <span className={allowPublicEdit ? 'text-saffron-400' : 'text-zinc-600'}>
+                • {allowPublicEdit ? 'read & write' : 'read-only'}
+              </span>
+            )}
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          {/* Owner Show on Home Toggle */}
+          {/* Owner Controls: Home Visibility & Public Access Mode */}
           {isOwner && (
-            <button
-              onClick={handleToggleHome}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-mono text-[11px] transition sm:px-2.5 ${
-                showOnHome
-                  ? 'border-saffron-500/50 bg-saffron-500/10 text-saffron-400'
-                  : 'border-white/[0.08] text-zinc-500 hover:text-zinc-200'
-              }`}
-              title="Toggle visibility on public home page"
-            >
-              {showOnHome ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{showOnHome ? 'Home: Public' : 'Home: Hidden'}</span>
-            </button>
+            <>
+              <button
+                onClick={handleTogglePublicEdit}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-mono text-[11px] transition sm:px-2.5 ${
+                  allowPublicEdit
+                    ? 'border-saffron-500/50 bg-saffron-500/10 text-saffron-400'
+                    : 'border-white/[0.08] text-zinc-500 hover:text-zinc-200'
+                }`}
+                title="Toggle whether public visitors can edit & upload in this room"
+              >
+                {allowPublicEdit ? (
+                  <Unlock className="h-3.5 w-3.5" />
+                ) : (
+                  <Lock className="h-3.5 w-3.5" />
+                )}
+                <span className="hidden sm:inline">
+                  {allowPublicEdit ? 'Public: R/W' : 'Public: Read'}
+                </span>
+              </button>
+
+              <button
+                onClick={handleToggleHome}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-mono text-[11px] transition sm:px-2.5 ${
+                  showOnHome
+                    ? 'border-saffron-500/50 bg-saffron-500/10 text-saffron-400'
+                    : 'border-white/[0.08] text-zinc-500 hover:text-zinc-200'
+                }`}
+                title="Toggle visibility on public home page"
+              >
+                {showOnHome ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                <span className="hidden sm:inline">{showOnHome ? 'Home: Public' : 'Home: Hidden'}</span>
+              </button>
+            </>
           )}
 
           {/* Markdown View Toggle */}
           {isMarkdown && (
             <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#0B0B0E] p-0.5">
-              {(isOwner ? ['edit', 'split', 'preview'] : ['edit', 'preview']).map((v) => (
+              {(canEdit ? ['edit', 'split', 'preview'] : ['edit', 'preview']).map((v) => (
                 <button
                   key={v}
                   onClick={() => setMdView(v)}
@@ -451,13 +504,13 @@ export default function Room({ notify }) {
                       : 'text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
-                  {!isOwner && v === 'edit' ? 'source' : v}
+                  {!canEdit && v === 'edit' ? 'source' : v}
                 </button>
               ))}
             </div>
           )}
 
-          {isOwner ? (
+          {canEdit ? (
             <select
               value={language}
               onChange={(e) => handleLanguageChange(e.target.value)}
@@ -491,7 +544,7 @@ export default function Room({ notify }) {
             <Download className="h-3.5 w-3.5" />
           </button>
 
-          {(isOwner || files.length > 0) && (
+          {(canEdit || files.length > 0) && (
             <motion.button
               whileTap={{ scale: 0.96 }}
               onClick={() => setDrawerOpen((v) => !v)}
@@ -535,11 +588,11 @@ export default function Room({ notify }) {
               height="100%"
               theme={vscodeDark}
               extensions={extensions}
-              editable={isOwner}
-              readOnly={!isOwner}
+              editable={canEdit}
+              readOnly={!canEdit}
               onChange={handleCodeChange}
               placeholder={
-                isOwner
+                canEdit
                   ? isMarkdown
                     ? '# Write GitHub Markdown, $E=mc^2$ math, or paste/drop images...'
                     : '// Paste or write code / text here. Drag any file onto the screen to share it.'
@@ -547,13 +600,13 @@ export default function Room({ notify }) {
               }
               basicSetup={{
                 lineNumbers: true,
-                highlightActiveLineGutter: isOwner,
-                highlightActiveLine: isOwner,
+                highlightActiveLineGutter: canEdit,
+                highlightActiveLine: canEdit,
                 foldGutter: true,
-                autocompletion: isOwner,
+                autocompletion: canEdit,
                 bracketMatching: true,
-                closeBrackets: isOwner,
-                indentOnInput: isOwner,
+                closeBrackets: canEdit,
+                indentOnInput: canEdit,
               }}
             />
           </div>
@@ -590,7 +643,7 @@ export default function Room({ notify }) {
                 </button>
               </div>
 
-              {isOwner && (
+              {canEdit && (
                 <div className="p-4">
                   <input
                     ref={fileInputRef}
@@ -650,7 +703,7 @@ export default function Room({ notify }) {
                             <Download className="h-3 w-3" />
                             <span>Download</span>
                           </a>
-                          {isOwner && f.mimeType?.startsWith('image/') && (
+                          {canEdit && f.mimeType?.startsWith('image/') && (
                             <button
                               onClick={() => handleCopyMarkdownImage(f)}
                               className="rounded-lg border border-white/10 p-1.5 text-zinc-400 transition hover:text-saffron-400"
@@ -666,7 +719,7 @@ export default function Room({ notify }) {
                           >
                             <Link2 className="h-3.5 w-3.5" />
                           </button>
-                          {isOwner && (
+                          {canEdit && (
                             <button
                               onClick={() => handleDeleteFile(f.id)}
                               className="rounded-lg border border-white/10 p-1.5 text-zinc-500 transition hover:text-red-400"

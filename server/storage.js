@@ -95,6 +95,7 @@ function getRoomIfExists(rawSlug) {
   return {
     ...room,
     showOnHome: Boolean(room.showOnHome),
+    allowPublicEdit: Boolean(room.allowPublicEdit),
     files: getRoomFiles(slug),
   };
 }
@@ -110,14 +111,21 @@ function getOrCreateRoom(rawSlug, options = {}) {
       code: '',
       language: 'javascript',
       showOnHome: Boolean(options.showOnHome),
+      allowPublicEdit: Boolean(options.allowPublicEdit),
       createdAt: now,
       updatedAt: now,
       files: [],
     });
     scheduleRoomsSave(true);
-  } else if (typeof options.showOnHome === 'boolean') {
+  } else if (
+    typeof options.showOnHome === 'boolean' ||
+    typeof options.allowPublicEdit === 'boolean'
+  ) {
     const existing = rooms.get(slug);
-    existing.showOnHome = options.showOnHome;
+    if (typeof options.showOnHome === 'boolean') existing.showOnHome = options.showOnHome;
+    if (typeof options.allowPublicEdit === 'boolean') {
+      existing.allowPublicEdit = options.allowPublicEdit;
+    }
     existing.updatedAt = Date.now();
     rooms.set(slug, existing);
     scheduleRoomsSave(true);
@@ -127,18 +135,29 @@ function getOrCreateRoom(rawSlug, options = {}) {
   return {
     ...room,
     showOnHome: Boolean(room.showOnHome),
+    allowPublicEdit: Boolean(room.allowPublicEdit),
     files: getRoomFiles(slug),
   };
 }
 
-function setRoomVisibility(rawSlug, showOnHome) {
+function setRoomPermissions(rawSlug, updates = {}) {
   const slug = sanitizeSlug(rawSlug);
   if (!slug || !rooms.has(slug)) return null;
   const room = rooms.get(slug);
-  room.showOnHome = Boolean(showOnHome);
+  if (typeof updates.showOnHome === 'boolean') {
+    room.showOnHome = updates.showOnHome;
+  }
+  if (typeof updates.allowPublicEdit === 'boolean') {
+    room.allowPublicEdit = updates.allowPublicEdit;
+  }
   rooms.set(slug, room);
   scheduleRoomsSave(true);
-  return { ...room, files: getRoomFiles(slug) };
+  return {
+    ...room,
+    showOnHome: Boolean(room.showOnHome),
+    allowPublicEdit: Boolean(room.allowPublicEdit),
+    files: getRoomFiles(slug),
+  };
 }
 
 function setFileVisibility(id, showOnHome) {
@@ -281,6 +300,7 @@ function listAllRooms() {
       slug: room.slug,
       language: room.language || 'javascript',
       showOnHome: Boolean(room.showOnHome),
+      allowPublicEdit: Boolean(room.allowPublicEdit),
       codeLength: (room.code || '').length,
       preview: (room.code || '').trim().slice(0, 140),
       filesCount: (room.files || []).filter((id) => files.has(id)).length,
@@ -322,7 +342,7 @@ module.exports = {
   sanitizeSlug,
   getRoomIfExists,
   getOrCreateRoom,
-  setRoomVisibility,
+  setRoomPermissions,
   setFileVisibility,
   updateRoomCode,
   getRoomFiles,

@@ -11,6 +11,8 @@ import {
 	Paperclip,
 	Eye,
 	EyeOff,
+	Lock,
+	Unlock,
 } from "lucide-react";
 import { formatBytes, timeAgo } from "../utils/format";
 import Brand from "../components/Brand";
@@ -109,6 +111,31 @@ export default function Manage({ notify }) {
 				!room.showOnHome
 					? `/${room.slug} shown on home`
 					: `/${room.slug} hidden from home`,
+			);
+		} catch (err) {
+			notify(err.message, "error");
+		}
+	};
+
+	const handleToggleRoomEdit = async (room) => {
+		try {
+			const res = await fetch(`/api/manage/rooms/${room.slug}`, {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ allowPublicEdit: !room.allowPublicEdit }),
+			});
+			if (!res.ok) throw new Error("Update failed");
+			setRooms((prev) =>
+				prev.map((r) =>
+					r.slug === room.slug
+						? { ...r, allowPublicEdit: !room.allowPublicEdit }
+						: r,
+				),
+			);
+			notify(
+				!room.allowPublicEdit
+					? `/${room.slug} is now Read & Write`
+					: `/${room.slug} is now Read-Only`,
 			);
 		} catch (err) {
 			notify(err.message, "error");
@@ -611,6 +638,25 @@ export default function Manage({ notify }) {
 														</span>
 
 														<div className="flex items-center gap-1">
+															<button
+																onClick={() => handleToggleRoomEdit(r)}
+																className={`rounded-lg p-1.5 transition ${
+																	r.allowPublicEdit
+																		? "bg-saffron-500/15 text-saffron-400 hover:bg-saffron-500/25"
+																		: "text-zinc-600 hover:bg-white/[0.07] hover:text-zinc-300"
+																}`}
+																title={
+																	r.allowPublicEdit
+																		? "Public Read & Write (click to lock Read-Only)"
+																		: "Public Read-Only (click to allow Read & Write)"
+																}
+															>
+																{r.allowPublicEdit ? (
+																	<Unlock className="h-3.5 w-3.5" />
+																) : (
+																	<Lock className="h-3.5 w-3.5" />
+																)}
+															</button>
 															<button
 																onClick={() => handleToggleRoomHome(r)}
 																className={`rounded-lg p-1.5 transition ${

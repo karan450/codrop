@@ -10,6 +10,8 @@ import {
   EyeOff,
   Download,
   Paperclip,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import {
   sanitizeSlugClient,
@@ -40,6 +42,7 @@ export default function Home({ notify }) {
   const [mode, setMode] = useState('code'); // 'code' | 'file'
   const [slugInput, setSlugInput] = useState('');
   const [showOnHome, setShowOnHome] = useState(false); // Default OFF
+  const [allowPublicEdit, setAllowPublicEdit] = useState(false); // Default Read-Only
   const [creating, setCreating] = useState(false);
 
   const [isDraggingWindow, setIsDraggingWindow] = useState(false);
@@ -94,7 +97,7 @@ export default function Home({ notify }) {
       const res = await fetch('/api/rooms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: clean, showOnHome }),
+        body: JSON.stringify({ slug: clean, showOnHome, allowPublicEdit }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -115,7 +118,7 @@ export default function Home({ notify }) {
       const res = await fetch('/api/rooms/random', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ showOnHome }),
+        body: JSON.stringify({ showOnHome, allowPublicEdit }),
       });
       const data = await res.json();
       if (data.room?.slug) {
@@ -402,8 +405,8 @@ export default function Home({ notify }) {
               )}
             </AnimatePresence>
 
-            {/* Show on Home Toggle (Defaults OFF) */}
-            <div className="mt-6 flex justify-center">
+            {/* Visibility & Access Toggles (Both Default OFF / Read-Only) */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowOnHome((v) => !v)}
@@ -414,10 +417,27 @@ export default function Home({ notify }) {
                 }`}
               >
                 {showOnHome ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                <span>
-                  {showOnHome ? 'Shown on public home' : 'Hidden from public home (link only)'}
-                </span>
+                <span>{showOnHome ? 'Shown on home' : 'Hidden from home'}</span>
               </button>
+
+              {mode === 'code' && (
+                <button
+                  type="button"
+                  onClick={() => setAllowPublicEdit((v) => !v)}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition ${
+                    allowPublicEdit
+                      ? 'border-saffron-500/50 bg-saffron-500/10 text-saffron-400'
+                      : 'border-white/[0.08] bg-[#0B0B0E] text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  {allowPublicEdit ? (
+                    <Unlock className="h-3.5 w-3.5" />
+                  ) : (
+                    <Lock className="h-3.5 w-3.5" />
+                  )}
+                  <span>{allowPublicEdit ? 'Public: Read & Write' : 'Public: Read-Only'}</span>
+                </button>
+              )}
             </div>
           </div>
         </main>

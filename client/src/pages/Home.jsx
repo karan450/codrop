@@ -208,37 +208,29 @@ export default function Home({ notify }) {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
         <Brand />
 
-        {!authLoading && (
+        {!authLoading && isOwner && (
           <div className="flex flex-wrap items-center justify-end gap-3 font-mono text-[11px] sm:gap-5 sm:text-xs">
-            {isOwner ? (
-              <>
-                <button
-                  onClick={() => {
-                    setPreviewPublic((v) => !v);
-                    if (!previewPublic) loadFeed();
-                  }}
-                  className="text-zinc-300 transition-colors hover:text-saffron-400"
-                >
-                  {previewPublic ? 'back to create' : 'public view'}
-                </button>
-                <Link to="/manage" className="text-zinc-400 transition-colors hover:text-saffron-400">
-                  manage
-                  {ownerStats ? (
-                    <span className="hidden sm:inline"> ({formatBytes(ownerStats.totalBytes)})</span>
-                  ) : null}
-                </Link>
-                <button
-                  onClick={handleSignOut}
-                  className="text-zinc-400 transition-colors hover:text-zinc-300"
-                >
-                  sign out
-                </button>
-              </>
-            ) : (
-              <Link to="/login" className="text-zinc-400 transition-colors hover:text-saffron-400">
-                owner
-              </Link>
-            )}
+            <button
+              onClick={() => {
+                setPreviewPublic((v) => !v);
+                if (!previewPublic) loadFeed();
+              }}
+              className="text-zinc-300 transition-colors hover:text-saffron-400"
+            >
+              {previewPublic ? 'back to create' : 'public view'}
+            </button>
+            <Link to="/manage" className="text-zinc-400 transition-colors hover:text-saffron-400">
+              manage
+              {ownerStats ? (
+                <span className="hidden sm:inline"> ({formatBytes(ownerStats.totalBytes)})</span>
+              ) : null}
+            </Link>
+            <button
+              onClick={handleSignOut}
+              className="text-zinc-400 transition-colors hover:text-zinc-200"
+            >
+              sign out
+            </button>
           </div>
         )}
       </header>

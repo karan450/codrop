@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>codrop — Playbook, CI/CD &amp; VPS Setup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #050506;
+        --card: #0b0b0e;
+        --border: rgba(255, 255, 255, 0.09);
+        --saffron: #ff9933;
+        --saffron-soft: rgba(255, 153, 51, 0.12);
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background-color: var(--bg);
+        background-image:
+          radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 153, 51, 0.13), transparent 70%),
+          linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        background-size: 100% 100%, 44px 44px, 44px 44px;
+        color: var(--text);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        line-height: 1.6;
+        padding: 48px 20px 80px;
+      }
+      .wrap {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--saffron-soft);
+        border: 1px solid rgba(255, 153, 51, 0.35);
+        color: var(--saffron);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 18px;
+      }
+      h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: clamp(2.1rem, 5vw, 3.3rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+      h1 span {
+        color: var(--saffron);
+      }
+      .lead {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 1.02rem;
+        max-width: 680px;
+      }
+      h2 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+        margin: 48px 0 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      h2 .num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: var(--saffron);
+        color: #000;
+        font-size: 0.9rem;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px;
+      }
+      .card-title {
+        font-family: 'Outfit', sans-serif;
+        font-size: 1.12rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #fff;
+      }
+      .card p {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .pill-url {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: #050506;
+        border: 1px solid rgba(255, 153, 51, 0.3);
+        color: var(--saffron);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+      }
+      pre {
+        background: #08080b;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        overflow-x: auto;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.83rem;
+        color: #e4e4e7;
+        margin-top: 12px;
+      }
+      code {
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--saffron);
+      }
+      .note {
+        margin-top: 16px;
+        padding: 14px 18px;
+        border-left: 3px solid var(--saffron);
+        background: var(--saffron-soft);
+        border-radius: 0 12px 12px 0;
+        font-size: 0.9rem;
+        color: #f4f4f5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="badge">CODROP • PLAYBOOK &amp; DEPLOY</div>
+      <h1>Your Private <span>codrop.</span> Platform</h1>
+      <p class="lead">
+        Owner-locked real-time code rooms, GitHub Markdown with formulas &amp; images, unlimited file
+        sharing, and a Vault with live disk tracking—ready for <code>codrop.duckdns.org</code>.
+      </p>
+
+      <h2><span class="num">1</span> Owner Access &amp; Student View</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">Owner Login (/login)</div>
+          <p>
+            Only you can create rooms, edit code, upload files, or open <code>/manage</code>. Click
+            <code>owner</code> in the top right on any device to sign in with your password.
+          </p>
+          <span class="pill-url">scrypt + HttpOnly Cookie</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Hidden by Default</div>
+          <p>
+            New rooms &amp; files start hidden from the public home page. Share the exact URL with
+            anyone for read-only view/download.
+          </p>
+          <span class="pill-url">Home: Hidden (default)</span>
+        </div>
+        <div class="card">
+          <div class="card-title">Public Home Feed</div>
+          <p>
+            Flip <strong>Show on Home</strong> (when creating, in any room, or via the Eye icon in
+            <code>/manage</code>) and students see clickable boxes right on <code>/</code>.
+          </p>
+          <span class="pill-url">Home: Public</span>
+        </div>
+      </div>
+
+      <h2><span class="num">2</span> First-Time Setup on Your Linux VPS</h2>
+      <pre>
+# 1. Clone your GitHub repo on the VPS
+git clone https://github.com/karan450/codrop.git ~/codrop
+cd ~/codrop
+
+# 2. Install, set your owner password, build, and start with PM2
+npm run install:all
+npm run set-password karanisop
+npm run build
+sudo npm install -g pm2
+pm2 start ecosystem.config.cjs
+pm2 save && pm2 startup</pre
+      >
+
+      <h2><span class="num">3</span> Nginx + DuckDNS + Free HTTPS</h2>
+      <pre>
+# Copy the included Nginx config &amp; enable it
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/codrop
+sudo ln -s /etc/nginx/sites-available/codrop /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+
+# Enable free HTTPS with Certbot (for codrop.duckdns.org)
+sudo certbot --nginx -d codrop.duckdns.org</pre
+      >
+      <div class="note">
+        <strong>Note on DuckDNS:</strong> DuckDNS domains end in <code>.duckdns.org</code> (e.g.
+        <code>codrop.duckdns.org</code>). Make sure your DuckDNS dashboard points
+        <code>codrop</code> to your VPS IP!
+      </div>
+
+      <h2><span class="num">4</span> Auto-Deploy CI/CD (GitHub Actions)</h2>
+      <p style="color: var(--muted); font-size: 0.92rem">
+        <code>.github/workflows/deploy.yml</code> runs build checks on every push to
+        <code>main</code> and automatically deploys to your VPS once you add these 3 repository
+        secrets in GitHub (<strong>Settings → Secrets and variables → Actions</strong>):
+      </p>
+      <pre>
+VPS_HOST     = your.vps.ip.address
+VPS_USER     = your-ssh-username (e.g. root or ubuntu)
+VPS_SSH_KEY  = your private SSH key (~/.ssh/id_ed25519)</pre
+      >
+    </div>
+  </body>
+</html>

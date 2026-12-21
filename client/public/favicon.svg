@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="codrop-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#050506" />
+    </linearGradient>
+    <linearGradient id="codrop-saffron" x1="16" y1="12" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFC278" />
+      <stop offset="55%" stop-color="#FF9933" />
+      <stop offset="100%" stop-color="#FF6600" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#codrop-bg)" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#FF9933" stroke-opacity="0.32" stroke-width="2" />
+  <!-- Left & right code angle brackets framing a falling saffron drop -->
+  <path
+    d="M19 22L10.5 32L19 42"
+    stroke="#F4F4F5"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M45 22L53.5 32L45 42"
+    stroke="#F4F4F5"
+    stroke-width="4.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Stylized saffron drop -->
+  <path
+    d="M32 15C32 15 41.5 26.8 41.5 34.5C41.5 39.75 37.25 44 32 44C26.75 44 22.5 39.75 22.5 34.5C22.5 26.8 32 15 32 15Z"
+    fill="url(#codrop-saffron)"
+  />
+  <circle cx="29" cy="35" r="2.3" fill="#FFF3E0" fill-opacity="0.7" />
+</svg>

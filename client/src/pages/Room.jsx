@@ -350,7 +350,7 @@ export default function Room({ notify }) {
         <main className="mx-auto w-full max-w-md pb-14">
           <div className="rounded-2xl border border-white/10 bg-[#0B0B0E] p-8 text-center">
             <h1 className="font-display text-2xl font-bold text-white">Room not found</h1>
-            <p className="mt-2 font-mono text-xs text-zinc-500">
+            <p className="mt-2 font-mono text-xs text-zinc-300">
               /{slug} hasn&apos;t been created yet.
             </p>
             <Link
@@ -418,7 +418,7 @@ export default function Room({ notify }) {
       </AnimatePresence>
 
       {/* Top Bar */}
-      <header className="z-20 flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] bg-[#070709] px-3 py-2.5 sm:gap-3 sm:px-5">
+      <header className="z-20 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#070709] px-3 py-2.5 sm:gap-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
           <Link to="/" className="shrink-0 transition hover:opacity-80">
             <Brand compact />
@@ -426,19 +426,19 @@ export default function Room({ notify }) {
 
           <button
             onClick={handleCopyRoomUrl}
-            className="flex min-w-0 max-w-[140px] items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-2 py-1 font-mono text-xs text-zinc-200 transition hover:border-saffron-500/50 sm:max-w-[240px] sm:gap-2 sm:px-2.5"
+            className="flex min-w-0 max-w-[140px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.02] px-2 py-1 font-mono text-xs text-zinc-200 transition hover:border-saffron-500/50 sm:max-w-[240px] sm:gap-2 sm:px-2.5"
             title="Click to copy room URL"
           >
-            <span className="text-zinc-500">/</span>
+            <span className="text-zinc-300">/</span>
             <span className="truncate">{slug}</span>
             {copiedUrl ? (
               <Check className="h-3 w-3 shrink-0 text-saffron-500" />
             ) : (
-              <Copy className="h-3 w-3 shrink-0 text-zinc-500" />
+              <Copy className="h-3 w-3 shrink-0 text-zinc-300" />
             )}
           </button>
 
-          <div className="hidden items-center gap-1.5 font-mono text-[11px] text-zinc-500 md:flex">
+          <div className="hidden items-center gap-1.5 font-mono text-[11px] text-zinc-300 md:flex">
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 connected ? 'animate-pulse bg-saffron-500' : 'bg-zinc-600'
@@ -446,7 +446,7 @@ export default function Room({ notify }) {
             />
             <span>{activeUsers} live</span>
             {!loading && !isOwner && (
-              <span className={allowPublicEdit ? 'text-saffron-400' : 'text-zinc-600'}>
+              <span className={allowPublicEdit ? 'text-saffron-400' : 'text-zinc-400'}>
                 • {allowPublicEdit ? 'read & write' : 'read-only'}
               </span>
             )}
@@ -462,7 +462,7 @@ export default function Room({ notify }) {
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-mono text-[11px] transition sm:px-2.5 ${
                   allowPublicEdit
                     ? 'border-saffron-500/50 bg-saffron-500/10 text-saffron-400'
-                    : 'border-white/[0.08] text-zinc-500 hover:text-zinc-200'
+                    : 'border-white/15 text-zinc-300 hover:text-zinc-200'
                 }`}
                 title="Toggle whether public visitors can edit & upload in this room"
               >
@@ -481,7 +481,7 @@ export default function Room({ notify }) {
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-mono text-[11px] transition sm:px-2.5 ${
                   showOnHome
                     ? 'border-saffron-500/50 bg-saffron-500/10 text-saffron-400'
-                    : 'border-white/[0.08] text-zinc-500 hover:text-zinc-200'
+                    : 'border-white/15 text-zinc-300 hover:text-zinc-200'
                 }`}
                 title="Toggle visibility on public home page"
               >
@@ -493,7 +493,7 @@ export default function Room({ notify }) {
 
           {/* Markdown View Toggle */}
           {isMarkdown && (
-            <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#0B0B0E] p-0.5">
+            <div className="inline-flex rounded-lg border border-white/15 bg-[#0B0B0E] p-0.5">
               {(canEdit ? ['edit', 'split', 'preview'] : ['edit', 'preview']).map((v) => (
                 <button
                   key={v}
@@ -514,7 +514,7 @@ export default function Room({ notify }) {
             <select
               value={language}
               onChange={(e) => handleLanguageChange(e.target.value)}
-              className="rounded-lg border border-white/[0.08] bg-[#0B0B0E] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 focus:border-saffron-500 focus:outline-none"
+              className="rounded-lg border border-white/15 bg-[#0B0B0E] px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 focus:border-saffron-500 focus:outline-none"
             >
               {LANGUAGES.map((l) => (
                 <option key={l.id} value={l.id} className="bg-[#0B0B0E] text-zinc-200">
@@ -523,14 +523,14 @@ export default function Room({ notify }) {
               ))}
             </select>
           ) : (
-            <span className="rounded-lg border border-white/[0.06] bg-[#0B0B0E] px-2.5 py-1.5 font-mono text-[11px] text-saffron-400">
+            <span className="rounded-lg border border-white/10 bg-[#0B0B0E] px-2.5 py-1.5 font-mono text-[11px] text-saffron-400">
               {language}
             </span>
           )}
 
           <button
             onClick={handleCopyCode}
-            className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
+            className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
           >
             {copiedCode ? <Check className="h-3.5 w-3.5 text-saffron-500" /> : <Copy className="h-3.5 w-3.5" />}
             <span className="hidden sm:inline">Copy</span>
@@ -538,7 +538,7 @@ export default function Room({ notify }) {
 
           <button
             onClick={handleDownloadCode}
-            className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
+            className="flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
             title="Download file"
           >
             <Download className="h-3.5 w-3.5" />
@@ -631,13 +631,13 @@ export default function Room({ notify }) {
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: 340, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-              className="fixed inset-y-0 right-0 z-30 flex w-full max-w-[320px] flex-col border-l border-white/[0.08] bg-[#08080A] shadow-2xl sm:static sm:z-20 sm:w-[320px]"
+              className="fixed inset-y-0 right-0 z-30 flex w-full max-w-[320px] flex-col border-l border-white/15 bg-[#08080A] shadow-2xl sm:static sm:z-20 sm:w-[320px]"
             >
-              <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                 <span className="font-display text-sm font-bold text-white">Room Files</span>
                 <button
                   onClick={() => setDrawerOpen(false)}
-                  className="rounded-md p-1 text-zinc-500 transition hover:text-white"
+                  className="rounded-md p-1 text-zinc-300 transition hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -677,7 +677,7 @@ export default function Room({ notify }) {
 
               <div className="flex-1 space-y-2 overflow-y-auto px-4 pb-6 pt-3">
                 {files.length === 0 ? (
-                  <p className="py-10 text-center text-xs text-zinc-600">No files yet</p>
+                  <p className="py-10 text-center text-xs text-zinc-400">No files yet</p>
                 ) : (
                   <AnimatePresence>
                     {files.map((f) => (
@@ -686,12 +686,12 @@ export default function Room({ notify }) {
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96 }}
-                        className="rounded-xl border border-white/[0.08] bg-[#0D0D10] p-3"
+                        className="rounded-xl border border-white/15 bg-[#0D0D10] p-3"
                       >
                         <p className="truncate text-xs font-semibold text-white">
                           {f.originalName}
                         </p>
-                        <p className="mt-0.5 font-mono text-[10px] text-zinc-500">
+                        <p className="mt-0.5 font-mono text-[10px] text-zinc-300">
                           {formatBytes(f.size)} • {timeAgo(f.createdAt)}
                         </p>
 
@@ -722,7 +722,7 @@ export default function Room({ notify }) {
                           {canEdit && (
                             <button
                               onClick={() => handleDeleteFile(f.id)}
-                              className="rounded-lg border border-white/10 p-1.5 text-zinc-500 transition hover:text-red-400"
+                              className="rounded-lg border border-white/10 p-1.5 text-zinc-300 transition hover:text-red-400"
                               title="Delete"
                             >
                               <Trash2 className="h-3.5 w-3.5" />

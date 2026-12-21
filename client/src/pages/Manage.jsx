@@ -341,7 +341,7 @@ export default function Manage({ notify }) {
 				<Link to="/" className="transition hover:opacity-85">
 					<Brand />
 				</Link>
-				<span className="truncate font-mono text-[11px] text-zinc-500 sm:text-xs">
+				<span className="truncate font-mono text-[11px] text-zinc-300 sm:text-xs">
 					{stats.roomsCount} rooms • {stats.filesCount} files •{" "}
 					{formatBytes(stats.totalBytes)}
 				</span>
@@ -353,7 +353,7 @@ export default function Manage({ notify }) {
 						<h1 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
 							Vault<span className="text-saffron-500">.</span>
 						</h1>
-						<p className="mt-0.5 text-xs text-zinc-500">
+						<p className="mt-0.5 text-xs text-zinc-300">
 							Toggle the eye icon on any box to show or hide it on the public
 							home page.
 						</p>
@@ -381,30 +381,30 @@ export default function Manage({ notify }) {
 						</select>
 
 						<div className="relative w-full sm:w-56">
-							<Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+							<Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-300" />
 							<input
 								type="text"
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
 								placeholder="Search..."
-								className="w-full rounded-xl border border-white/10 bg-[#0B0B0E] py-2 pl-9 pr-3 text-xs text-white placeholder-zinc-600 focus:border-saffron-500/60 focus:outline-none"
+								className="w-full rounded-xl border border-white/10 bg-[#0B0B0E] py-2 pl-9 pr-3 text-xs text-white placeholder-zinc-400 focus:border-saffron-500/60 focus:outline-none"
 							/>
 						</div>
 					</div>
 				</div>
 
 				{/* Storage Meter */}
-				<div className="mt-6 rounded-2xl border border-white/10 bg-[#0B0B0F] p-4 sm:p-5">
+				<div className="mt-6 rounded-2xl border border-white/15 bg-[#0D0D12] p-4 sm:p-5">
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<div>
-							<span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+							<span className="font-mono text-[11px] uppercase tracking-wider text-zinc-300">
 								Total Shares Space
 							</span>
 							<div className="mt-1 flex flex-wrap items-baseline gap-3">
 								<span className="font-display text-2xl font-bold text-white">
 									{formatBytes(stats.totalBytes)}
 								</span>
-								<span className="font-mono text-xs text-zinc-500">
+								<span className="font-mono text-xs text-zinc-300">
 									files {formatBytes(stats.uploadsBytes)} • rooms {formatBytes(stats.dataBytes)}
 								</span>
 							</div>
@@ -415,9 +415,9 @@ export default function Manage({ notify }) {
 								<div className="text-right font-mono text-xs">
 									<p className="text-zinc-300">
 										{formatBytes(stats.diskFreeBytes)}{" "}
-										<span className="text-zinc-500">free on server</span>
+										<span className="text-zinc-300">free on server</span>
 									</p>
-									<p className="text-[11px] text-zinc-600">
+									<p className="text-[11px] text-zinc-400">
 										of {formatBytes(stats.diskTotalBytes)} disk
 									</p>
 								</div>
@@ -446,7 +446,7 @@ export default function Manage({ notify }) {
 								<div className="relative h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
 									<div
 										style={{ width: `${diskUsedPct}%` }}
-										className="h-full bg-zinc-700/70 transition-all duration-500"
+										className="h-full bg-zinc-500/70 transition-all duration-500"
 										title={`Other server usage: ${diskUsedPct}%`}
 									/>
 									<div
@@ -455,7 +455,7 @@ export default function Manage({ notify }) {
 										title={`codrop: ${formatBytes(stats.totalBytes)}`}
 									/>
 								</div>
-								<div className="mt-1.5 flex justify-between font-mono text-[10px] text-zinc-600">
+								<div className="mt-1.5 flex justify-between font-mono text-[10px] text-zinc-400">
 									<span>codrop shares ({sharePct.toFixed(2)}% of disk)</span>
 									<span>{diskUsedPct}% total disk occupied</span>
 								</div>
@@ -466,7 +466,7 @@ export default function Manage({ notify }) {
 
 				{/* Tabs + Sub-filters */}
 				<div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-					<div className="inline-flex rounded-full border border-white/[0.08] bg-[#0B0B0E] p-1">
+					<div className="inline-flex rounded-full border border-white/15 bg-[#0B0B0E] p-1">
 						{[
 							{ id: "rooms", label: `Rooms (${rooms.length})` },
 							{ id: "files", label: `Files (${files.length})` },
@@ -523,7 +523,7 @@ export default function Manage({ notify }) {
 										className={`rounded-lg px-2.5 py-1 transition ${
 											roomFilter === f.id
 												? "bg-white/10 text-saffron-400"
-												: "text-zinc-500 hover:text-zinc-300"
+												: "text-zinc-300 hover:text-zinc-300"
 										}`}
 									>
 										{f.label}
@@ -541,7 +541,7 @@ export default function Manage({ notify }) {
 										className={`rounded-lg px-2.5 py-1 transition ${
 											fileFilter === f.id
 												? "bg-white/10 text-saffron-400"
-												: "text-zinc-500 hover:text-zinc-300"
+												: "text-zinc-300 hover:text-zinc-300"
 										}`}
 									>
 										{f.label}
@@ -553,11 +553,11 @@ export default function Manage({ notify }) {
 				{/* Grid of Room & File Boxes */}
 				<div className="mt-6">
 					{loading ? (
-						<p className="py-16 text-center font-mono text-xs text-zinc-600">
+						<p className="py-16 text-center font-mono text-xs text-zinc-400">
 							Loading...
 						</p>
 					) : visibleItems.length === 0 ? (
-						<div className="rounded-2xl border border-white/[0.06] bg-[#09090C] py-16 text-center font-mono text-xs text-zinc-600">
+						<div className="rounded-2xl border border-white/10 bg-[#09090C] py-16 text-center font-mono text-xs text-zinc-400">
 							Nothing matching your filter
 						</div>
 					) : (
@@ -578,7 +578,7 @@ export default function Manage({ notify }) {
 													className={`group flex flex-col justify-between rounded-2xl border p-4 shadow-lg transition ${
 														checked
 															? "border-saffron-500 bg-saffron-500/[0.06]"
-															: "border-white/10 bg-[#0B0B0F] hover:border-saffron-500/40"
+															: "border-white/15 bg-[#0D0D12] hover:border-saffron-500/40"
 													}`}
 												>
 													<div>
@@ -610,11 +610,11 @@ export default function Manage({ notify }) {
 
 														<Link
 															to={`/${r.slug}`}
-															className="mt-3 block rounded-xl border border-white/[0.05] bg-[#050507] p-3 transition group-hover:border-white/10"
+															className="mt-3 block rounded-xl border border-white/10 bg-[#050507] p-3 transition group-hover:border-white/10"
 														>
 															<p className="line-clamp-3 min-h-[3.3rem] font-mono text-[11px] leading-relaxed text-zinc-400">
 																{r.preview || (
-																	<span className="text-zinc-700">
+																	<span className="text-zinc-400">
 																		// empty room
 																	</span>
 																)}
@@ -632,8 +632,8 @@ export default function Manage({ notify }) {
 														)}
 													</div>
 
-													<div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
-														<span className="font-mono text-[11px] text-zinc-600">
+													<div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+														<span className="font-mono text-[11px] text-zinc-400">
 															{timeAgo(r.updatedAt)}
 														</span>
 
@@ -643,7 +643,7 @@ export default function Manage({ notify }) {
 																className={`rounded-lg p-1.5 transition ${
 																	r.allowPublicEdit
 																		? "bg-saffron-500/15 text-saffron-400 hover:bg-saffron-500/25"
-																		: "text-zinc-600 hover:bg-white/[0.07] hover:text-zinc-300"
+																		: "text-zinc-400 hover:bg-white/[0.07] hover:text-zinc-300"
 																}`}
 																title={
 																	r.allowPublicEdit
@@ -662,7 +662,7 @@ export default function Manage({ notify }) {
 																className={`rounded-lg p-1.5 transition ${
 																	r.showOnHome
 																		? "bg-saffron-500/15 text-saffron-400 hover:bg-saffron-500/25"
-																		: "text-zinc-600 hover:bg-white/[0.07] hover:text-zinc-300"
+																		: "text-zinc-400 hover:bg-white/[0.07] hover:text-zinc-300"
 																}`}
 																title={
 																	r.showOnHome
@@ -678,14 +678,14 @@ export default function Manage({ notify }) {
 															</button>
 															<button
 																onClick={() => copyUrl(`/${r.slug}`)}
-																className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.07] hover:text-white"
+																className="rounded-lg p-1.5 text-zinc-300 transition hover:bg-white/[0.07] hover:text-white"
 																title="Copy URL"
 															>
 																<Copy className="h-3.5 w-3.5" />
 															</button>
 															<Link
 																to={`/${r.slug}`}
-																className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.07] hover:text-saffron-400"
+																className="rounded-lg p-1.5 text-zinc-300 transition hover:bg-white/[0.07] hover:text-saffron-400"
 																title="Open room"
 															>
 																<ArrowUpRight className="h-3.5 w-3.5" />
@@ -695,7 +695,7 @@ export default function Manage({ notify }) {
 																className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
 																	confirming
 																		? "bg-red-500 text-white"
-																		: "text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
+																		: "text-zinc-300 hover:bg-red-500/10 hover:text-red-400"
 																}`}
 																title="Delete room"
 															>
@@ -727,7 +727,7 @@ export default function Manage({ notify }) {
 													className={`group flex flex-col justify-between rounded-2xl border p-4 shadow-lg transition ${
 														checked
 															? "border-saffron-500 bg-saffron-500/[0.06]"
-															: "border-white/10 bg-[#0B0B0F] hover:border-saffron-500/40"
+															: "border-white/15 bg-[#0D0D12] hover:border-saffron-500/40"
 													}`}
 												>
 													<div>
@@ -759,7 +759,7 @@ export default function Manage({ notify }) {
 
 														<Link
 															to={`/f/${f.id}`}
-															className="mt-3 flex h-24 items-center justify-center overflow-hidden rounded-xl border border-white/[0.06] bg-[#050507] transition group-hover:border-white/15"
+															className="mt-3 flex h-24 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#050507] transition group-hover:border-white/15"
 														>
 															{isImage ? (
 																<img
@@ -773,7 +773,7 @@ export default function Manage({ notify }) {
 																	<span className="rounded-lg border border-saffron-500/35 bg-saffron-500/10 px-3 py-1 font-mono text-xs font-bold tracking-wider text-saffron-400">
 																		.{ext}
 																	</span>
-																	<span className="font-mono text-[10px] text-zinc-600">
+																	<span className="font-mono text-[10px] text-zinc-400">
 																		{f.downloads || 0} download
 																		{(f.downloads || 0) === 1 ? "" : "s"}
 																	</span>
@@ -781,7 +781,7 @@ export default function Manage({ notify }) {
 															)}
 														</Link>
 
-														<p className="mt-2.5 truncate font-mono text-[11px] text-zinc-500">
+														<p className="mt-2.5 truncate font-mono text-[11px] text-zinc-300">
 															{f.roomSlug ? (
 																<>
 																	from{" "}
@@ -799,8 +799,8 @@ export default function Manage({ notify }) {
 														</p>
 													</div>
 
-													<div className="mt-3 flex items-center justify-between border-t border-white/[0.06] pt-3">
-														<span className="font-mono text-[11px] text-zinc-600">
+													<div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+														<span className="font-mono text-[11px] text-zinc-400">
 															{timeAgo(f.createdAt)}
 														</span>
 
@@ -810,7 +810,7 @@ export default function Manage({ notify }) {
 																className={`rounded-lg p-1.5 transition ${
 																	f.showOnHome
 																		? "bg-saffron-500/15 text-saffron-400 hover:bg-saffron-500/25"
-																		: "text-zinc-600 hover:bg-white/[0.07] hover:text-zinc-300"
+																		: "text-zinc-400 hover:bg-white/[0.07] hover:text-zinc-300"
 																}`}
 																title={
 																	f.showOnHome
@@ -826,14 +826,14 @@ export default function Manage({ notify }) {
 															</button>
 															<button
 																onClick={() => copyUrl(`/f/${f.id}`)}
-																className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.07] hover:text-white"
+																className="rounded-lg p-1.5 text-zinc-300 transition hover:bg-white/[0.07] hover:text-white"
 																title="Copy share link"
 															>
 																<Copy className="h-3.5 w-3.5" />
 															</button>
 															<a
 																href={`/api/files/${f.id}/download`}
-																className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-white/[0.07] hover:text-saffron-400"
+																className="rounded-lg p-1.5 text-zinc-300 transition hover:bg-white/[0.07] hover:text-saffron-400"
 																title="Download"
 															>
 																<Download className="h-3.5 w-3.5" />
@@ -843,7 +843,7 @@ export default function Manage({ notify }) {
 																className={`rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
 																	confirming
 																		? "bg-red-500 text-white"
-																		: "text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
+																		: "text-zinc-300 hover:bg-red-500/10 hover:text-red-400"
 																}`}
 																title="Delete file"
 															>

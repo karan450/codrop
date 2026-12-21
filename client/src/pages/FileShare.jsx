@@ -83,11 +83,11 @@ export default function FileShare({ notify }) {
 
       <main className="mx-auto flex w-full max-w-md flex-col items-center pb-14">
         {loading ? (
-          <p className="font-mono text-xs text-zinc-500">Loading...</p>
+          <p className="font-mono text-xs text-zinc-400">Loading...</p>
         ) : error ? (
-          <div className="w-full rounded-2xl border border-white/10 bg-[#0B0B0E] p-8 text-center">
+          <div className="w-full rounded-2xl border border-white/15 bg-[#0B0B0E] p-8 text-center">
             <h1 className="font-display text-xl font-bold text-white">File unavailable</h1>
-            <p className="mt-2 text-sm text-zinc-500">{error}</p>
+            <p className="mt-2 text-sm text-zinc-400">{error}</p>
             <Link
               to="/"
               className="mt-6 inline-block rounded-xl bg-saffron-500 px-5 py-2.5 text-xs font-bold text-black"
@@ -113,7 +113,7 @@ export default function FileShare({ notify }) {
             <h1 className="mt-2 break-all font-display text-2xl font-bold text-white">
               {file.originalName}
             </h1>
-            <p className="mt-1.5 font-mono text-xs text-zinc-500">
+            <p className="mt-1.5 font-mono text-xs text-zinc-400">
               {timeAgo(file.createdAt)} • {file.downloads || 0} downloads
             </p>
 

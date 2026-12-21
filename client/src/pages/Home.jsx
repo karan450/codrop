@@ -217,7 +217,7 @@ export default function Home({ notify }) {
                     setPreviewPublic((v) => !v);
                     if (!previewPublic) loadFeed();
                   }}
-                  className="text-zinc-500 transition-colors hover:text-saffron-400"
+                  className="text-zinc-300 transition-colors hover:text-saffron-400"
                 >
                   {previewPublic ? 'back to create' : 'public view'}
                 </button>
@@ -229,13 +229,13 @@ export default function Home({ notify }) {
                 </Link>
                 <button
                   onClick={handleSignOut}
-                  className="text-zinc-600 transition-colors hover:text-zinc-300"
+                  className="text-zinc-400 transition-colors hover:text-zinc-300"
                 >
                   sign out
                 </button>
               </>
             ) : (
-              <Link to="/login" className="text-zinc-600 transition-colors hover:text-saffron-400">
+              <Link to="/login" className="text-zinc-400 transition-colors hover:text-saffron-400">
                 owner
               </Link>
             )}
@@ -246,7 +246,7 @@ export default function Home({ notify }) {
       {/* Main Content */}
       {authLoading ? (
         <div className="flex flex-1 items-center justify-center">
-          <span className="font-mono text-xs text-zinc-600">Loading...</span>
+          <span className="font-mono text-xs text-zinc-400">Loading...</span>
         </div>
       ) : showCreator ? (
         /* ---------- OWNER LAUNCHPAD ---------- */
@@ -261,7 +261,7 @@ export default function Home({ notify }) {
           </motion.h1>
 
           {/* Clean segmented pill switch */}
-          <div className="mt-8 inline-flex rounded-full border border-white/[0.08] bg-[#0B0B0E] p-1">
+          <div className="mt-8 inline-flex rounded-full border border-white/15 bg-[#0B0B0E] p-1">
             {[
               { id: 'code', label: 'Code Room' },
               { id: 'file', label: 'File Drop' },
@@ -301,14 +301,14 @@ export default function Home({ notify }) {
                 >
                   <form onSubmit={handleOpenCustomRoom} className="w-full">
                     <div className="flex items-center rounded-2xl border border-white/10 bg-[#0B0B0E] p-1.5 shadow-2xl transition-all duration-200 focus-within:border-saffron-500/70 focus-within:shadow-saffron-sm">
-                      <span className="select-none pl-3 font-mono text-sm text-zinc-500 sm:pl-4">/</span>
+                      <span className="select-none pl-3 font-mono text-sm text-zinc-300 sm:pl-4">/</span>
                       <input
                         type="text"
                         autoFocus
                         value={slugInput}
                         onChange={(e) => setSlugInput(e.target.value)}
                         placeholder="type-any-room-name"
-                        className="min-w-0 w-full bg-transparent px-2 py-3 font-mono text-sm text-white placeholder-zinc-600 focus:outline-none"
+                        className="min-w-0 w-full bg-transparent px-2 py-3 font-mono text-sm text-white placeholder-zinc-400 focus:outline-none"
                       />
                       <motion.button
                         whileTap={{ scale: 0.96 }}
@@ -325,7 +325,7 @@ export default function Home({ notify }) {
                   <button
                     onClick={handleInstantRoom}
                     disabled={creating}
-                    className="mt-5 text-xs font-medium text-zinc-500 transition-colors hover:text-saffron-400 disabled:opacity-50"
+                    className="mt-5 text-xs font-medium text-zinc-300 transition-colors hover:text-saffron-400 disabled:opacity-50"
                   >
                     {creating ? 'Creating room...' : 'or generate a random room →'}
                   </button>
@@ -355,7 +355,7 @@ export default function Home({ notify }) {
                     <p className="text-sm font-semibold text-zinc-200">
                       {uploading ? `Uploading... ${progress}%` : 'Drop any file or click to choose'}
                     </p>
-                    <p className="mt-1.5 font-mono text-xs text-zinc-500">
+                    <p className="mt-1.5 font-mono text-xs text-zinc-300">
                       Max 500 MB • Instant download link
                     </p>
 
@@ -413,7 +413,7 @@ export default function Home({ notify }) {
                 className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition ${
                   showOnHome
                     ? 'border-saffron-500/50 bg-saffron-500/10 text-saffron-400'
-                    : 'border-white/[0.08] bg-[#0B0B0E] text-zinc-500 hover:text-zinc-300'
+                    : 'border-white/15 bg-[#0B0B0E] text-zinc-300 hover:text-zinc-300'
                 }`}
               >
                 {showOnHome ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
@@ -427,7 +427,7 @@ export default function Home({ notify }) {
                   className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-[11px] transition ${
                     allowPublicEdit
                       ? 'border-saffron-500/50 bg-saffron-500/10 text-saffron-400'
-                      : 'border-white/[0.08] bg-[#0B0B0E] text-zinc-500 hover:text-zinc-300'
+                      : 'border-white/15 bg-[#0B0B0E] text-zinc-300 hover:text-zinc-300'
                   }`}
                 >
                   {allowPublicEdit ? (
@@ -448,16 +448,16 @@ export default function Home({ notify }) {
             <h1 className="font-display text-3xl font-bold tracking-tight text-white">
               Shared<span className="text-saffron-500">.</span>
             </h1>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-300">
               Browse available notes, code, and files.
             </p>
           </div>
 
           {feedLoading ? (
-            <p className="py-20 text-center font-mono text-xs text-zinc-600">Loading...</p>
+            <p className="py-20 text-center font-mono text-xs text-zinc-400">Loading...</p>
           ) : totalPublic === 0 ? (
-            <div className="mt-10 rounded-2xl border border-white/[0.06] bg-[#09090C] py-20 text-center">
-              <p className="font-mono text-xs text-zinc-500">Nothing published here yet.</p>
+            <div className="mt-10 rounded-2xl border border-white/10 bg-[#09090C] py-20 text-center">
+              <p className="font-mono text-xs text-zinc-300">Nothing published here yet.</p>
             </div>
           ) : (
             <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -467,7 +467,7 @@ export default function Home({ notify }) {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   whileHover={{ y: -2 }}
-                  className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0B0B0F] p-4 shadow-lg transition hover:border-saffron-500/45"
+                  className="group flex flex-col justify-between rounded-2xl border border-white/15 bg-[#0D0D12] p-4 shadow-lg transition hover:border-saffron-500/45"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -484,10 +484,10 @@ export default function Home({ notify }) {
 
                     <Link
                       to={`/${r.slug}`}
-                      className="mt-3 block rounded-xl border border-white/[0.05] bg-[#050507] p-3 transition group-hover:border-white/10"
+                      className="mt-3 block rounded-xl border border-white/10 bg-[#050507] p-3 transition group-hover:border-white/10"
                     >
                       <p className="line-clamp-3 min-h-[3.3rem] font-mono text-[11px] leading-relaxed text-zinc-400">
-                        {r.preview || <span className="text-zinc-700">// open room</span>}
+                        {r.preview || <span className="text-zinc-400">// open room</span>}
                       </p>
                     </Link>
 
@@ -501,8 +501,8 @@ export default function Home({ notify }) {
                     )}
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
-                    <span className="font-mono text-[11px] text-zinc-600">
+                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                    <span className="font-mono text-[11px] text-zinc-400">
                       {timeAgo(r.updatedAt)}
                     </span>
                     <Link
@@ -525,7 +525,7 @@ export default function Home({ notify }) {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     whileHover={{ y: -2 }}
-                    className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0B0B0F] p-4 shadow-lg transition hover:border-saffron-500/45"
+                    className="group flex flex-col justify-between rounded-2xl border border-white/15 bg-[#0D0D12] p-4 shadow-lg transition hover:border-saffron-500/45"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2">
@@ -542,7 +542,7 @@ export default function Home({ notify }) {
 
                       <Link
                         to={`/f/${f.id}`}
-                        className="mt-3 flex h-24 items-center justify-center overflow-hidden rounded-xl border border-white/[0.06] bg-[#050507] transition group-hover:border-white/15"
+                        className="mt-3 flex h-24 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#050507] transition group-hover:border-white/15"
                       >
                         {isImage ? (
                           <img
@@ -559,8 +559,8 @@ export default function Home({ notify }) {
                       </Link>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
-                      <span className="font-mono text-[11px] text-zinc-600">
+                    <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                      <span className="font-mono text-[11px] text-zinc-400">
                         {timeAgo(f.createdAt)}
                       </span>
                       <a
@@ -580,7 +580,7 @@ export default function Home({ notify }) {
       )}
 
       <footer className="mx-auto w-full max-w-6xl text-center">
-        <p className="font-mono text-[11px] text-zinc-600">
+        <p className="font-mono text-[11px] text-zinc-400">
           {showCreator
             ? 'drag & drop a file anywhere to share instantly'
             : 'read-only public view'}

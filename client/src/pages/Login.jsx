@@ -57,7 +57,7 @@ export default function Login({ notify }) {
             <span className="font-mono text-xs uppercase tracking-wider">Owner Access</span>
           </div>
           <h1 className="mt-2 font-display text-2xl font-bold text-white">Verify it&apos;s you.</h1>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-zinc-400">
             Only the owner can create rooms, edit code, or upload files.
           </p>
 
@@ -67,7 +67,7 @@ export default function Login({ notify }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter owner password"
-            className="mt-5 w-full rounded-xl border border-white/10 bg-[#050506] px-4 py-3 font-mono text-sm text-white placeholder-zinc-600 focus:border-saffron-500 focus:outline-none"
+            className="mt-5 w-full rounded-xl border border-white/15 bg-[#050506] px-4 py-3 font-mono text-sm text-white placeholder-zinc-400 focus:border-saffron-500 focus:outline-none"
           />
 
           <motion.button

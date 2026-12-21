@@ -9,7 +9,7 @@ export default function MarkdownPreview({ content }) {
   if (!content || !content.trim()) {
     return (
       <div className="flex h-full items-center justify-center p-8 text-center">
-        <p className="font-mono text-xs text-zinc-600">
+        <p className="font-mono text-xs text-zinc-400">
           Markdown preview will appear here (GFM, KaTeX math $...$, images, code blocks)
         </p>
       </div>

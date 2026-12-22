@@ -399,7 +399,7 @@ export default function Room({ notify }) {
           handleFileUpload(file, autoEmbed);
         }
       }}
-      className="relative flex h-screen flex-col overflow-hidden bg-[#050506]"
+      className="relative flex h-screen h-dvh flex-col overflow-hidden bg-[#050506]"
     >
       {/* Full-screen Drag & Drop Overlay (Editable rooms only) */}
       <AnimatePresence>
@@ -583,21 +583,22 @@ export default function Room({ notify }) {
 
       {/* Main Editor / Viewer */}
       <div
-        className={`relative flex flex-1 overflow-hidden ${
+        className={`relative flex min-h-0 flex-1 overflow-hidden ${
           isMarkdown && mdView === 'split' ? 'flex-col md:flex-row' : 'flex-row'
         }`}
       >
         {(!isMarkdown || mdView !== 'preview') && (
           <div
-            className={`overflow-hidden ${
+            className={`min-h-0 overflow-hidden ${
               isMarkdown && mdView === 'split'
                 ? 'h-1/2 w-full border-b border-white/[0.07] md:h-full md:w-1/2 md:border-b-0 md:border-r'
-                : 'flex-1'
+                : 'h-full flex-1'
             }`}
           >
             <CodeMirror
               value={code}
               height="100%"
+              style={{ height: '100%' }}
               theme={vscodeDark}
               extensions={extensions}
               indentWithTab={false}
@@ -629,8 +630,8 @@ export default function Room({ notify }) {
           <div
             className={
               mdView === 'split'
-                ? 'h-1/2 w-full overflow-hidden md:h-full md:w-1/2'
-                : 'flex-1 overflow-hidden'
+                ? 'h-1/2 min-h-0 w-full overflow-hidden md:h-full md:w-1/2'
+                : 'h-full min-h-0 flex-1 overflow-hidden'
             }
           >
             <MarkdownPreview content={code} />

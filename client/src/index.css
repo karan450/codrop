@@ -55,8 +55,14 @@
   max-height: 100% !important;
   background-color: #060608 !important;
   font-family: 'JetBrains Mono', monospace !important;
-  font-size: 14px !important;
-  line-height: 1.7 !important;
+  font-size: 16px !important;
+  line-height: 1.75 !important;
+}
+
+@media (min-width: 768px) {
+  .cm-editor {
+    font-size: 17px !important;
+  }
 }
 
 .cm-scroller {
@@ -97,8 +103,14 @@
 /* GitHub Flavored Markdown + KaTeX Obsidian/Saffron styling */
 .md-prose {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.75;
+}
+
+@media (min-width: 768px) {
+  .md-prose {
+    font-size: 17px;
+  }
 }
 
 .md-prose h1,
@@ -184,7 +196,7 @@
   background: #0a0a0d !important;
   overflow-x: auto;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 13.5px;
+  font-size: 15px;
   line-height: 1.65;
 }
 

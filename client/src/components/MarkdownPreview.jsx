@@ -17,8 +17,8 @@ export default function MarkdownPreview({ content }) {
   }
 
   return (
-    <div className="md-prose h-full overflow-y-auto bg-[#050506] px-4 py-5 text-zinc-200 sm:px-8 sm:py-7">
-      <div className="mx-auto max-w-3xl">
+    <div className="md-prose h-full w-full overflow-y-auto bg-[#050506] px-4 py-5 text-zinc-200 sm:px-7 sm:py-6">
+      <div className="w-full">
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkMath]}
           rehypePlugins={[rehypeRaw, rehypeKatex, rehypeHighlight]}
